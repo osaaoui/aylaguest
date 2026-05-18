@@ -22,12 +22,12 @@ const SANS   = "'Lato', system-ui, sans-serif";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 const PROPS = [
-  {id:1,title:"Appartement Vue Mer",loc:"Alger-Centre",price:8500,stars:5,reviews:400,type:"Appartement",icon:"🏙️",grad:"linear-gradient(135deg,#2193b0,#6dd5ed)"},
-  {id:2,title:"Villa avec Piscine Kabylie",loc:"Tizi Ouzou",price:15000,stars:5,reviews:28,type:"Villa",icon:"🏡",grad:"linear-gradient(135deg,#8360c3,#2ebf91)"},
-  {id:3,title:"Suite Hôtel Sahara Luxury",loc:"Tamanrasset",price:22000,stars:4,reviews:18,type:"Hôtel",icon:"🏨",grad:"linear-gradient(135deg,#f7971e,#ffd200)"},
-  {id:4,title:"Riad Traditionnel Constantine",loc:"Vieux Constantine",price:10500,stars:5,reviews:33,type:"Riad",icon:"🕌",grad:"linear-gradient(135deg,#11998e,#38ef7d)"},
-  {id:5,title:"Villa Balnéaire Annaba",loc:"Annaba",price:12000,stars:4,reviews:21,type:"Villa",icon:"🌊",grad:"linear-gradient(135deg,#ee0979,#ff6a00)"},
-  {id:6,title:"Penthouse Oran Panoramique",loc:"Oran Centre",price:18500,stars:5,reviews:15,type:"Penthouse",icon:"🌅",grad:"linear-gradient(135deg,#4facfe,#00f2fe)"},
+  {id:1,title:"Appartement Hydra Alger",   loc:"Hydra, Alger",         price:8500,  stars:5,reviews:42,type:"Appartement",img:"/appartement_hydra_alger.png"},
+  {id:2,title:"Chalet Tizi Ouzou",          loc:"Tizi Ouzou",           price:15000, stars:5,reviews:28,type:"Chalet",     img:"/chalet_tizi_ouzou.png"},
+  {id:3,title:"Maison Moderne Béjaïa",      loc:"Béjaïa",               price:22000, stars:4,reviews:18,type:"Maison",     img:"/maison_moderne_bejaia.png"},
+  {id:4,title:"Appartement Oran",           loc:"Centre-ville, Oran",   price:10500, stars:5,reviews:33,type:"Appartement",img:"/appartement_oran.png"},
+  {id:5,title:"Appartement Béjaïa",         loc:"Béjaïa, côte Est",     price:12000, stars:4,reviews:21,type:"Appartement",img:"/appartement_bejaia.png"},
+  {id:6,title:"Appartement Alger",          loc:"Alger-Centre",         price:18500, stars:5,reviews:15,type:"Appartement",img:"/appartement_alger.png"},
 ];
 
 const REV_DATA = [
@@ -129,10 +129,14 @@ const PropertyCard = ({ p, onView, compact = false }) => (
     onMouseOver={e => { e.currentTarget.style.transform="translateY(-3px)"; e.currentTarget.style.boxShadow=`0 8px 24px rgba(42,92,170,.14)`; }}
     onMouseOut={e => { e.currentTarget.style.transform=""; e.currentTarget.style.boxShadow=""; }}
   >
-    <div style={{ height:compact?150:200, background:p.grad, display:"flex", alignItems:"center", justifyContent:"center", fontSize:compact?44:56, position:"relative" }}>
-      <span style={{ position:"absolute", top:10, left:10, background:"#fff", color:BLUE, fontSize:11, fontWeight:700, padding:"4px 10px", borderRadius:20 }}>{p.type}</span>
-      <span style={{ position:"absolute", top:10, right:10, width:30, height:30, background:"#fff", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:14 }}>♡</span>
-      {p.icon}
+    <div style={{ height:compact?150:200, position:"relative", overflow:"hidden" }}>
+      <img
+        src={p.img}
+        alt={p.title}
+        style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }}
+      />
+      <span style={{ position:"absolute", top:10, left:10, background:"rgba(255,255,255,.9)", color:BLUE, fontSize:11, fontWeight:700, padding:"4px 10px", borderRadius:20 }}>{p.type}</span>
+      <span style={{ position:"absolute", top:10, right:10, width:30, height:30, background:"rgba(255,255,255,.9)", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:14 }}>♡</span>
     </div>
     <div style={{ padding: 16 }}>
       <div style={{ fontWeight:700, fontSize:15, color:G[900], marginBottom:3 }}>{p.title}</div>
@@ -148,19 +152,85 @@ const PropertyCard = ({ p, onView, compact = false }) => (
   </div>
 );
 
+// ─── Language Switcher ────────────────────────────────────────────────────────
+const LANGS = [
+  { code:"fr", label:"Français", flag:"🇫🇷" },
+  { code:"en", label:"English",  flag:"🇬🇧" },
+];
+
+const LangSwitcher = ({ lang, setLang }) => {
+  const [open, setOpen] = useState(false);
+  const current = LANGS.find(l => l.code === lang);
+  return (
+    <div style={{ position:"relative" }}>
+      <button
+        onClick={() => setOpen(o => !o)}
+        style={{
+          display:"flex", alignItems:"center", gap:7,
+          background:"#fff", border:`1.5px solid ${G[200]}`,
+          borderRadius:20, padding:"6px 12px",
+          fontSize:13, fontWeight:600, cursor:"pointer",
+          fontFamily:SANS, color:G[800],
+          boxShadow:"0 1px 3px rgba(0,0,0,.06)",
+        }}
+      >
+        <span style={{ fontSize:22, lineHeight:1 }}>{current.flag}</span>
+        <span>{current.label}</span>
+        <span style={{ fontSize:10, color:G[400], marginLeft:2 }}>{open ? "▲" : "▼"}</span>
+      </button>
+
+      {open && (
+        <>
+          <div onClick={() => setOpen(false)} style={{ position:"fixed", inset:0, zIndex:150 }}/>
+          <div style={{
+            position:"absolute", top:"calc(100% + 8px)", right:0,
+            background:"#fff", border:`1px solid ${G[200]}`,
+            borderRadius:10, boxShadow:"0 6px 20px rgba(0,0,0,.12)",
+            overflow:"hidden", minWidth:150, zIndex:200,
+          }}>
+            {LANGS.map(l => (
+              <div
+                key={l.code}
+                onClick={() => { setLang(l.code); setOpen(false); }}
+                style={{
+                  display:"flex", alignItems:"center", gap:10,
+                  padding:"11px 16px", cursor:"pointer", fontSize:14,
+                  fontWeight:lang===l.code?700:400,
+                  color:lang===l.code?BLUE:G[800],
+                  background:lang===l.code?BLUE_LT:"#fff",
+                }}
+                onMouseOver={e => { if (lang!==l.code) e.currentTarget.style.background=G[50]; }}
+                onMouseOut={e =>  { if (lang!==l.code) e.currentTarget.style.background="#fff"; }}
+              >
+                <span style={{ fontSize:22, lineHeight:1 }}>{l.flag}</span>
+                <span>{l.label}</span>
+                {lang===l.code && <span style={{ marginLeft:"auto", color:BLUE, fontSize:13 }}>✓</span>}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
 // ─── Layout ───────────────────────────────────────────────────────────────────
-const Header = ({ page, setPage }) => (
+const Header = ({ page, setPage, lang, setLang }) => (
   <header style={{ background:"#fff", borderBottom:`1px solid ${G[200]}`, position:"sticky", top:0, zIndex:100, boxShadow:"0 1px 4px rgba(0,0,0,.06)" }}>
-    <div style={{ maxWidth:1200, margin:"0 auto", padding:"0 24px", height:64, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-      <span onClick={() => setPage("home")} style={{ fontFamily:SERIF, fontSize:26, fontWeight:700, color:BLUE, cursor:"pointer" }}>
-        Ayla<span style={{ color:GOLD }}>Guest</span>
-      </span>
-      <nav style={{ display:"flex", alignItems:"center", gap:22 }}>
+    <div style={{ maxWidth:1200, margin:"0 auto", padding:"0 24px", height:80, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+      <img
+        src="/logo_ayla.png"
+        alt="AylaGuest"
+        onClick={() => setPage("home")}
+        style={{ height:72, objectFit:"contain", cursor:"pointer" }}
+      />
+      <nav style={{ display:"flex", alignItems:"center", gap:14 }}>
         {[["search","Logements"],["hotels","Hôtels"],["blog","Blog"],["about","À propos"],["contact","Contact"]].map(([id, label]) => (
-          <span key={id} onClick={() => setPage(id)} style={{ fontSize:14, color:page===id?BLUE:G[600], fontWeight:page===id?700:400, cursor:"pointer" }}>{label}</span>
+          <span key={id} onClick={() => setPage(id)} style={{ fontSize:13, color:page===id?BLUE:G[600], fontWeight:page===id?700:400, cursor:"pointer" }}>{label}</span>
         ))}
-        <span onClick={() => setPage("client")} style={{ fontSize:14, color:G[600], cursor:"pointer" }}>Mon compte</span>
-        <Btn onClick={() => setPage("become")} style={{ borderRadius:20, padding:"9px 22px" }}>Devenir hôte</Btn>
+        <span onClick={() => setPage("client")} style={{ fontSize:13, color:G[600], cursor:"pointer" }}>Mon compte</span>
+        <Btn onClick={() => setPage("become")} style={{ borderRadius:20, padding:"8px 14px", fontSize:13 }}>Devenir hôte</Btn>
+        <LangSwitcher lang={lang} setLang={setLang}/>
       </nav>
     </div>
   </header>
@@ -170,7 +240,11 @@ const Footer = ({ setPage }) => (
   <footer style={{ background:G[900], color:"#fff", padding:"56px 24px 28px" }}>
     <div style={{ maxWidth:1200, margin:"0 auto", display:"grid", gridTemplateColumns:"2fr 1fr 1fr 1fr", gap:48, paddingBottom:40, borderBottom:"1px solid rgba(255,255,255,.1)" }}>
       <div>
-        <div style={{ fontFamily:SERIF, fontSize:24, fontWeight:700, marginBottom:12 }}>Ayla<span style={{ color:GOLD }}>Guest</span></div>
+        <img
+          src="/logo_ayla.PNG"
+          alt="AylaGuest"
+          style={{ height:60, objectFit:"contain", marginBottom:12, filter:"brightness(0) invert(1)" }}
+        />
         <p style={{ fontSize:14, color:"rgba(255,255,255,.6)", lineHeight:1.7, marginBottom:16 }}>
           La plateforme de référence pour les locations courtes durées en Algérie. Confiance, simplicité, authenticité.
         </p>
@@ -212,7 +286,7 @@ const SearchBar = ({ onSearch, compact = false }) => (
     display:"flex", alignItems:"center", gap:14,
     boxShadow:compact?`0 0 0 1px ${G[200]}`:"0 8px 24px rgba(0,0,0,.15)",
   }}>
-    {[["Destination","Alger, Tizi Ouzou...","text"],["Arrivée","","date"],["Départ","","date"]].map(([label, ph, type], i) => (
+    {[["Destination","Alger, Béjaia, Oran...","text"],["Arrivée","","date"],["Départ","","date"]].map(([label, ph, type], i) => (
       <div key={i} style={{ flex:1 }}>
         <label style={{ display:"block", fontSize:10, fontWeight:700, color:G[600], textTransform:"uppercase", letterSpacing:.8, marginBottom:3 }}>{label}</label>
         <input type={type} placeholder={ph} style={{ width:"100%", border:"none", outline:"none", fontSize:14, color:G[800], background:"transparent", fontFamily:SANS }}/>
@@ -788,7 +862,9 @@ const HostPage = () => {
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:20 }}>
               {PROPS.slice(0, 2).map(p => (
                 <div key={p.id} style={{ borderRadius:12, overflow:"hidden", border:`1px solid ${G[200]}` }}>
-                  <div style={{ height:140, background:p.grad, display:"flex", alignItems:"center", justifyContent:"center", fontSize:48 }}>{p.icon}</div>
+                  <div style={{ height:140, position:"relative", overflow:"hidden" }}>
+                    <img src={p.img} alt={p.title} style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }}/>
+                  </div>
                   <div style={{ padding:16 }}>
                     <div style={{ fontWeight:700, fontSize:15, marginBottom:3 }}>{p.title}</div>
                     <div style={{ fontSize:13, color:G[600], marginBottom:6 }}>📍 {p.loc}</div>
@@ -1024,6 +1100,7 @@ const BlogPage = () => (
 // ─── Main App ──────────────────────────────────────────────────────────────────
 export default function App() {
   const [page, setPage] = useState("home");
+  const [lang, setLang] = useState("fr");
 
   useEffect(() => {
     // Load Google Fonts
@@ -1058,7 +1135,7 @@ export default function App() {
 
   return (
     <div style={{ minHeight:"100vh", fontFamily:SANS, color:G[800] }}>
-      <Header page={page} setPage={go}/>
+      <Header page={page} setPage={go} lang={lang} setLang={setLang}/>
       {pages[page] || pages.home}
       <Footer setPage={go}/>
     </div>
